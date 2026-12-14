@@ -67,7 +67,7 @@ export interface Hotspot {
   detail: string;
 }
 
-export interface ProductSourceRecord {
+export interface ProductTransparency {
   producer: Producer;
   product: ProductInfo;
   qcInspectors: QCInspector[];

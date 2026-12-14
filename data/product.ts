@@ -1,10 +1,10 @@
-import type { ProductSourceRecord } from "@/types/product";
+import type { ProductTransparency } from "@/types/product";
 
 /**
- * Sample source record data. Shaped so it can be swapped for an API response
- * (e.g. `await fetch("/api/source-records/RB-1212-07").then(r => r.json())`).
+ * Sample product transparency data. Shaped so it can be swapped for an API response
+ * (e.g. `await fetch("/api/transparency/RB-1212-07").then(r => r.json())`).
  */
-export const productSourceRecord: ProductSourceRecord = {
+export const productTransparency: ProductTransparency = {
   producer: {
     name: "Abdul Karim",
     farm: "Karim Agro Farm",
