@@ -40,7 +40,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         className="mx-auto w-full max-w-[1120px] rounded-xl bg-white shadow-[0px_6px_24px_0px_rgba(0,0,0,0.05),0px_0px_0px_1px_rgba(0,0,0,0.08)]"
       >
         {/* 1 · Top bar: producer · product · QC inspectors */}
-        <header className="relative z-20 grid divide-y divide-line md:grid-cols-[1fr_1.4fr_1fr] md:divide-x md:divide-y-0">
+        <header className="relative z-20 grid divide-y divide-line md:grid-cols-[1fr_1.4fr_1fr] md:divide-y-0 divide-x-fade-t">
           <motion.div variants={item} className="p-2">
             <ProducerBadge producer={producer} />
           </motion.div>
@@ -66,7 +66,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         </motion.section>
 
         {/* 3 · Bottom bar: harvested · origin · production type */}
-        <footer className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        <footer className="grid divide-y divide-line md:grid-cols-3 md:divide-y-0 divide-x-fade-b">
           <motion.div variants={item} className="p-2">
             <HarvestInfo harvestedAt={harvestedAt} />
           </motion.div>
