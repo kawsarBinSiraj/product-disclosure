@@ -56,7 +56,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         <motion.section
           variants={item}
           aria-label="360° product viewer"
-          className="relative z-10 aspect-square overflow-hidden border-y border-line sm:aspect-[4/3] md:aspect-auto md:h-[min(62vh,640px)] md:min-h-[460px]"
+          className="relative z-10 aspect-[4/5] overflow-hidden border-y border-line sm:aspect-[5/4] md:grid md:aspect-auto md:min-h-[90vh]"
         >
           <ProductViewer
             productName={product.name}

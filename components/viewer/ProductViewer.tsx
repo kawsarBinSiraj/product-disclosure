@@ -16,6 +16,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,10 +28,12 @@ import * as THREE from "three";
 import type { Hotspot as HotspotData, Vec3 } from "@/types/product";
 import { Hotspot, HotspotProjector, type HotspotAnchors } from "./Hotspot";
 import Loader from "./Loader";
+import { RotateHint } from "./RotateHint";
+import { StatusRail } from "./StatusRail";
 import { ViewerToolbar } from "./ViewerToolbar";
 import Watermelon from "./Watermelon";
 
-const DEFAULT_CAMERA: Vec3 = [0, 0.85, 4.3];
+const DEFAULT_CAMERA: Vec3 = [0, 0.8, 4.1];
 /** Stages narrower than this aspect ratio get a proportionally farther camera. */
 const FIT_ASPECT = 1.4;
 
@@ -191,6 +194,7 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
               instant={reducedMotion}
               autoFit={!hasDragged}
             />
+            <ViewLift />
           </Canvas>
 
           {/* Hotspots: DOM overlay pinned to 3D points by <HotspotProjector /> */}
@@ -219,13 +223,12 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
         <NoWebGL productName={productName} />
       )}
 
-      {/* Top bar: status chip (left) + viewer controls (right), one row */}
+      {/* Status rail, right edge */}
+      {webglOk && <StatusRail status={sliced ? "Inside view" : "Interactive 3D"} />}
+
+      {/* Viewer controls: floating dock, bottom-centre */}
       {webglOk && (
-        <div className="pointer-events-none absolute inset-x-3 top-3 z-40 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-forest shadow-sm ring-1 ring-black/5 backdrop-blur">
-            <span className="size-1.5 rounded-full bg-green-500" aria-hidden />
-            {sliced ? "Inside view" : "Interactive 3D"}
-          </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-4">
           <ViewerToolbar
             sliced={sliced}
             canSlice={canSlice}
@@ -243,10 +246,10 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
       <AnimatePresence>
         {sliced && (
           <motion.p
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
-            className="pointer-events-none absolute inset-x-0 bottom-4 z-30 mx-auto w-fit max-w-[90%] rounded-full bg-stone-900/80 px-3 py-1 text-center text-xs font-medium text-white backdrop-blur"
+            exit={{ opacity: 0, y: -6 }}
+            className="pointer-events-none absolute inset-x-0 top-4 z-30 mx-auto w-fit max-w-[90%] rounded-full bg-stone-900/80 px-3 py-1 text-center text-xs font-medium text-white backdrop-blur"
             aria-live="polite"
           >
             Deep red flesh · mature black seeds · thin, firm rind
@@ -254,30 +257,9 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
         )}
       </AnimatePresence>
 
-      {/* 360° indicator (fades after the first drag) */}
+      {/* 360° hint: under the model (fades after the first drag) */}
       <AnimatePresence>
-        {webglOk && !hasDragged && !sliced && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: 6 }}
-            transition={{ duration: 0.4 }}
-            className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex flex-col items-center text-forest/70"
-            aria-hidden
-          >
-            <svg width="150" height="34" viewBox="0 0 150 34" fill="none">
-              <path
-                d="M14 10 A 61 13 0 1 0 136 10"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeDasharray="4 5"
-              />
-              <path d="M130 4 L137 10 L128 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="-mt-1 text-xs font-semibold tracking-wide">360° · drag to rotate</span>
-          </motion.div>
-        )}
+        {webglOk && !hasDragged && !sliced && <RotateHint key="rotate-hint" />}
       </AnimatePresence>
     </div>
   );
@@ -359,6 +341,32 @@ function CameraRig({
     if (rig.t < 1) state.invalidate();
     else rigRef.current = null;
   });
+
+  return null;
+}
+
+/**
+ * Renders the scene shifted up by half the dock strip, so the model sits
+ * centred in the space above the controls while the canvas (and the contact
+ * shadow) still fills the whole stage. Hotspot projection uses the same
+ * projection matrix, so pins stay aligned.
+ */
+function ViewLift() {
+  const camera = useThree((s) => s.camera);
+  const { width, height } = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera) || !width || !height) return;
+    const lift = width >= 640 ? 32 : 28; // half of the dock strip (bottom-16 / bottom-14)
+    camera.setViewOffset(width, height, 0, lift, width, height);
+    camera.updateProjectionMatrix();
+    invalidate();
+    return () => {
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+    };
+  }, [camera, width, height, invalidate]);
 
   return null;
 }
