@@ -1,4 +1,4 @@
-# Shobuj Passport — Product Transparency Page
+# Product Transparency Page
 
 A single-page product "passport" for a watermelon from Rangabali, coastal Bangladesh. It shows the producer, the QC inspectors, a 3D viewer you can slice open, and the harvest, origin and production details.
 
