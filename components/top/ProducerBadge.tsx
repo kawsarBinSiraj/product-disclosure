@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { Producer } from "@/types/product";
 import { Dialog } from "@/components/ui/Dialog";
+import { RollText } from "@/components/ui/RollText";
 
 export function ProducerBadge({ producer }: { producer: Producer }) {
   const [open, setOpen] = useState(false);
@@ -33,13 +34,15 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
             </span>
           )}
         </span>
-        <span className="min-w-0 flex-1 transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+        <span className="min-w-0 flex-1">
           <span className="block text-[13px] text-stone-500">
             Producer
           </span>
-          <span className="block truncate font-display text-[17px] font-bold text-ink transition-colors duration-300 ease-out group-hover:text-forest">
-            {producer.name}
-          </span>
+          <RollText
+            className="font-display text-[17px] font-bold text-ink transition-colors duration-300 ease-out group-hover:text-forest"
+            innerClassName="truncate"
+            text={producer.name}
+          />
           <span className="block truncate text-sm text-stone-600">{producer.farm}</span>
           {producer.verified && (
             <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-forest-soft px-2 py-0.5 text-xs font-semibold text-forest">

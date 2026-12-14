@@ -26,13 +26,7 @@ export function Tile({
       <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${iconClassName}`}>
         {icon}
       </span>
-      <span
-        className={`min-w-0 flex-1 ${
-          onClick
-            ? "transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-            : ""
-        }`}
-      >
+      <span className="min-w-0 flex-1">
         <span className="block text-[13px] text-stone-500">
           {label}
         </span>

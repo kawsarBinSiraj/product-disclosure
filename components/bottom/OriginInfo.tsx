@@ -4,6 +4,7 @@ import { ExternalLink, MapPin, Truck } from "lucide-react";
 import { useState } from "react";
 import type { Origin } from "@/types/product";
 import { Dialog } from "@/components/ui/Dialog";
+import { RollText } from "@/components/ui/RollText";
 import { Tile } from "./Tile";
 
 export function OriginInfo({ origin }: { origin: Origin }) {
@@ -18,7 +19,7 @@ export function OriginInfo({ origin }: { origin: Origin }) {
         onClick={() => setOpen(true)}
         ariaLabel={`Origin: ${full}. Available in ${origin.availableIn.join(", ")}. Open map`}
       >
-        <span className="mt-0.5 block font-display text-[17px] font-bold text-ink">{full}</span>
+        <RollText className="mt-0.5 font-display text-[17px] font-bold text-ink" text={full} />
         <span className="mt-1.5 flex flex-wrap items-center gap-1">
           {origin.availableIn.map((city) => (
             <span
