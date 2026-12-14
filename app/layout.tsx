@@ -14,9 +14,9 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "Rangabali Sweet Watermelon · Product Transparency",
+  title: "Rangabali Sweet Watermelon · Product Disclosure",
   description:
-    "Who grew it, who checked it, and how it was grown. An interactive 3D product transparency page for a watermelon from coastal Bangladesh.",
+    "Who grew it, who checked it, and how it was grown. An interactive 3D product disclosure for a watermelon from coastal Bangladesh.",
 };
 
 export const viewport: Viewport = {

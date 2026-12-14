@@ -1,6 +1,6 @@
-# Product Transparency Page
+# Product Disclosure Page
 
-A single-page product transparency view for a watermelon from Rangabali, coastal Bangladesh. It shows the producer, the QC inspectors, a 3D viewer you can slice open, and the harvest, origin and production details.
+A single-page product disclosure view for a watermelon from Rangabali, coastal Bangladesh. It shows the producer, the QC inspectors, a 3D viewer you can slice open, and the harvest, origin and production details.
 
 **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, React Three Fiber and drei, framer-motion, and lucide-react.
 

@@ -1,10 +1,10 @@
-import type { ProductTransparency } from "@/types/product";
+import type { ProductDisclosure } from "@/types/product";
 
 /**
- * Sample product transparency data. Shaped so it can be swapped for an API response
- * (e.g. `await fetch("/api/transparency/RB-1212-07").then(r => r.json())`).
+ * Sample product disclosure data. Shaped so it can be swapped for an API response
+ * (e.g. `await fetch("/api/disclosures/RB-1212-07").then(r => r.json())`).
  */
-export const productTransparency: ProductTransparency = {
+export const productDisclosure: ProductDisclosure = {
   producer: {
     name: "Abdul Karim",
     farm: "Karim Agro Farm",

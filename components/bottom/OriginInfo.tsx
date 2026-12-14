@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, MapPin, Truck } from "lucide-react";
+import { ArrowRight, ExternalLink, Map as MapIcon, MapPin, Truck } from "lucide-react";
 import { useState } from "react";
 import type { Origin } from "@/types/product";
 import { Dialog } from "@/components/ui/Dialog";
@@ -29,8 +29,13 @@ export function OriginInfo({ origin }: { origin: Origin }) {
               {city}
             </span>
           ))}
-          <span className="ml-1 text-xs font-semibold text-melon underline decoration-melon/40 underline-offset-2">
+          <span className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-melon">
+            <MapIcon className="size-3.5" aria-hidden />
             View map
+            <ArrowRight
+              className="size-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden
+            />
           </span>
         </span>
       </Tile>
