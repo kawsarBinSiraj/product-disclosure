@@ -23,7 +23,7 @@ npm run dev      # http://localhost:3000
 ```
 app/
   layout.tsx          Fonts (Inter, Fraunces) and metadata
-  page.tsx            Page shell: nav, hero, card, footer
+  page.tsx            Page shell: intro, card, footer
   globals.css         Theme tokens (cream, frame, forest, melon)
 components/
   ProductCard.tsx     The card: top bar, 3D stage, bottom bar
