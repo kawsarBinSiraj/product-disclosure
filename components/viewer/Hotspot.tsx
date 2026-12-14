@@ -140,7 +140,7 @@ export function Hotspot({ data, index, active, hidden, onToggle, onClose, anchor
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.18 }}
-              className={`pointer-events-auto absolute top-5 w-56 rounded-2xl border border-amber-200 bg-white/95 p-3 text-left shadow-xl backdrop-blur ${
+              className={`pointer-events-auto absolute top-5 w-56 rounded-2xl bg-white/95 ring-1 ring-line p-3 text-left shadow-xl backdrop-blur ${
                 cardOnLeft ? "right-3 origin-top-right" : "left-3 origin-top-left"
               }`}
             >
@@ -150,7 +150,7 @@ export function Hotspot({ data, index, active, hidden, onToggle, onClose, anchor
                   type="button"
                   onClick={onClose}
                   aria-label="Close details"
-                  className="-mt-1 -mr-1 rounded-full p-1 text-stone-500 hover:bg-amber-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-forest"
+                  className="-mt-1 -mr-1 rounded-full p-1 text-stone-500 hover:bg-forest-soft hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-forest"
                 >
                   <X className="size-3.5" aria-hidden />
                 </button>

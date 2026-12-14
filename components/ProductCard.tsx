@@ -37,17 +37,17 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         initial="hidden"
         animate="show"
         aria-label={`${product.name} product passport`}
-        className="mx-auto w-full max-w-[1100px] rounded-[1.75rem] bg-frame p-2.5 shadow-[0_30px_60px_-30px_rgba(120,90,10,0.45),0_0_0_1px_rgba(214,180,70,0.45)] sm:p-3.5"
+        className="mx-auto w-full max-w-[1120px] rounded-[2rem] bg-white shadow-[0_1px_2px_rgba(15,61,36,0.06),0_40px_80px_-48px_rgba(15,61,36,0.5)] ring-1 ring-line"
       >
         {/* 1 · Top bar: producer · product · QC inspectors */}
-        <header className="relative z-20 grid gap-2.5 md:grid-cols-[1fr_1.35fr_1fr] md:gap-3">
-          <motion.div variants={item}>
+        <header className="relative z-20 grid divide-y divide-line md:grid-cols-[1fr_1.4fr_1fr] md:divide-x md:divide-y-0">
+          <motion.div variants={item} className="p-2">
             <ProducerBadge producer={producer} />
           </motion.div>
-          <motion.div variants={item}>
+          <motion.div variants={item} className="p-2">
             <ProductTitle product={product} />
           </motion.div>
-          <motion.div variants={item}>
+          <motion.div variants={item} className="p-2">
             <QCInspectors inspectors={qcInspectors} />
           </motion.div>
         </header>
@@ -56,7 +56,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         <motion.section
           variants={item}
           aria-label="360° product viewer"
-          className="relative z-10 mt-2.5 aspect-square overflow-hidden rounded-2xl border border-stone-300/70 shadow-[inset_0_2px_12px_rgba(0,0,0,0.08)] sm:mt-3 sm:aspect-[4/3] md:aspect-auto md:h-[min(62vh,640px)] md:min-h-[460px]"
+          className="relative z-10 aspect-square overflow-hidden border-y border-line sm:aspect-[4/3] md:aspect-auto md:h-[min(62vh,640px)] md:min-h-[460px]"
         >
           <ProductViewer
             productName={product.name}
@@ -66,16 +66,14 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         </motion.section>
 
         {/* 3 · Bottom bar: harvested · origin · production type */}
-        <footer className="mt-2.5 grid gap-2.5 sm:mt-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-3">
-          <motion.div variants={item}>
+        <footer className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <motion.div variants={item} className="p-2">
             <HarvestInfo harvestedAt={harvestedAt} />
           </motion.div>
-          <Divider />
-          <motion.div variants={item}>
+          <motion.div variants={item} className="p-2">
             <OriginInfo origin={origin} />
           </motion.div>
-          <Divider />
-          <motion.div variants={item}>
+          <motion.div variants={item} className="p-2">
             <ProductionType data={productionType} />
           </motion.div>
         </footer>
@@ -84,20 +82,11 @@ export function ProductCard({ data }: { data: ProductPassport }) {
   );
 }
 
-function Divider() {
-  return (
-    <div
-      aria-hidden
-      className="hidden w-px self-stretch bg-linear-to-b from-transparent via-amber-500/50 to-transparent md:block"
-    />
-  );
-}
-
 function StageSkeleton() {
   return (
     <div
       role="status"
-      className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_50%_28%,#ffffff_0%,#fdf8e6_55%,#f1e6c6_100%)]"
+      className="grid h-full w-full place-items-center bg-[radial-gradient(120%_90%_at_50%_28%,#ffffff_0%,#f4f7f1_55%,#e2eadb_100%)]"
     >
       <div className="flex flex-col items-center gap-3 text-forest/70">
         <div className="h-24 w-28 animate-pulse rounded-[50%] bg-forest/10" />

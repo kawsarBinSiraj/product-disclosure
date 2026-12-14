@@ -16,7 +16,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`Producer: ${producer.name}, ${producer.farm}. Open profile`}
-        className="group flex h-full w-full items-center gap-3 rounded-2xl border border-amber-200/80 bg-white/80 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-forest/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+        className="group flex h-full w-full items-center gap-3.5 rounded-[1.5rem] p-3 text-left transition-colors hover:bg-forest-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
       >
         <span className="relative shrink-0">
           <Image
@@ -25,7 +25,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
             width={52}
             height={52}
             unoptimized
-            className="size-13 rounded-full object-cover ring-2 ring-white shadow"
+            className="size-13 rounded-full object-cover ring-1 ring-line"
           />
           {producer.verified && (
             <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-white">
@@ -34,15 +34,15 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
           )}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-medium tracking-wider text-stone-500 uppercase">
+          <span className="block text-[13px] text-stone-500">
             Producer
           </span>
-          <span className="block truncate font-semibold text-stone-900">
+          <span className="block truncate font-display text-[17px] font-bold text-ink">
             {producer.name}
           </span>
           <span className="block truncate text-sm text-stone-600">{producer.farm}</span>
           {producer.verified && (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-forest-soft px-2 py-0.5 text-[11px] font-semibold text-forest">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-forest-soft px-2 py-0.5 text-xs font-semibold text-forest">
               <BadgeCheck className="size-3" aria-hidden />
               Verified Producer
             </span>
@@ -71,7 +71,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
             className="size-20 rounded-full ring-4 ring-white shadow-md"
           />
           <div>
-            <p className="font-display text-2xl font-semibold text-stone-900">
+            <p className="font-display text-2xl font-extrabold text-ink">
               {producer.name}
             </p>
             <p className="text-stone-600">{producer.farm}</p>
@@ -101,7 +101,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
           )}
         </dl>
 
-        <h3 className="mt-6 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+        <h3 className="mt-6 text-sm font-semibold text-ink">
           About
         </h3>
         <p className="mt-1.5 leading-relaxed text-stone-700">{producer.bio}</p>
@@ -114,7 +114,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
               width={640}
               height={360}
               unoptimized
-              className="aspect-video w-full rounded-2xl object-cover ring-1 ring-amber-200"
+              className="aspect-video w-full rounded-2xl object-cover ring-1 ring-line"
             />
             <figcaption className="mt-1.5 text-xs text-stone-500">
               {producer.farm}. Photo placeholder.
@@ -125,7 +125,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
         {producer.phone && (
           <a
             href={`tel:${producer.phone}`}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-forest/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
             <Phone className="size-4" aria-hidden />
             Contact {producer.name.split(" ")[0]}
@@ -146,11 +146,11 @@ function Stat({
   value: string | number;
 }) {
   return (
-    <div className="rounded-2xl bg-white px-2 py-3 ring-1 ring-amber-200/70">
+    <div className="rounded-2xl bg-white px-2 py-3 ring-1 ring-line">
       <span className="mx-auto mb-1 grid size-7 place-items-center rounded-full bg-forest-soft text-forest">
         {icon}
       </span>
-      <dd className="font-display text-xl font-semibold text-stone-900">{value}</dd>
+      <dd className="font-display text-xl font-extrabold text-ink tabular-nums">{value}</dd>
       <dt className="text-[11px] text-stone-500">{label}</dt>
     </div>
   );

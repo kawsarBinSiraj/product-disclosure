@@ -18,17 +18,17 @@ export function OriginInfo({ origin }: { origin: Origin }) {
         onClick={() => setOpen(true)}
         ariaLabel={`Origin: ${full}. Available in ${origin.availableIn.join(", ")}. Open map`}
       >
-        <span className="mt-0.5 block font-semibold text-stone-900">{full}</span>
+        <span className="mt-0.5 block font-display text-[17px] font-bold text-ink">{full}</span>
         <span className="mt-1.5 flex flex-wrap items-center gap-1">
           {origin.availableIn.map((city) => (
             <span
               key={city}
-              className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900"
+              className="rounded-full bg-forest-soft px-2 py-0.5 text-xs font-medium text-forest"
             >
               {city}
             </span>
           ))}
-          <span className="ml-1 text-[11px] font-semibold text-forest underline decoration-forest/30 underline-offset-2">
+          <span className="ml-1 text-xs font-semibold text-melon underline decoration-melon/40 underline-offset-2">
             View map
           </span>
         </span>
@@ -46,7 +46,7 @@ export function OriginInfo({ origin }: { origin: Origin }) {
           {origin.division ? ` · ${origin.division} Division` : ""}
         </p>
 
-        <h3 className="mt-5 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+        <h3 className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-ink">
           <Truck className="size-4" aria-hidden />
           Available now in
         </h3>
@@ -78,7 +78,7 @@ export function OriginInfo({ origin }: { origin: Origin }) {
 /** Stylised static map of the Patuakhali coast (placeholder for a real map embed). */
 function StaticMap({ origin }: { origin: Origin }) {
   return (
-    <figure className="overflow-hidden rounded-2xl ring-1 ring-amber-200">
+    <figure className="overflow-hidden rounded-2xl ring-1 ring-line">
       <svg viewBox="0 0 480 280" className="block h-auto w-full" role="img" aria-label={`Map showing ${origin.place} on the coast of ${origin.district}`}>
         <defs>
           <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse">

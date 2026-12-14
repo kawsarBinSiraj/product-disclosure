@@ -1,18 +1,17 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
-  --color-cream: #fffbeb;
-  --color-frame: #fbefb6;
-  --color-frame-strong: #f1db7e;
-  --color-forest: #14532d;
-  --color-forest-soft: #e8f3ea;
-  --color-melon: #e11d48;
-  --color-ink: #1c1917;
+  /* Watermelon palette: pale pith, deep rind, red flesh, seed-dark ink. */
+  --color-paper: #f3f6f0;
+  --color-line: #dde5d7;
+  --color-forest: #0f3d24;
+  --color-forest-soft: #e3ecdc;
+  --color-melon: #e5344e;
+  --color-ink: #141a16;
 
   --animate-hotspot-ping: hotspot-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 
@@ -29,15 +28,21 @@
   }
 }
 
+/* Headings and titles: Bricolage Grotesque, tight tracking. */
+@utility font-display {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
 body {
-  background: var(--color-cream);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
 
 ::selection {
-  background: #bbf7d0;
-  color: #14532d;
+  background: #fecdd3;
+  color: #0f3d24;
 }
 
 .no-scrollbar {

@@ -37,7 +37,7 @@ export function ProductionType({ data }: { data: ProductionTypeData }) {
       label="Production type"
     >
       <span className="mt-0.5 flex flex-wrap items-center gap-2">
-        <span className={`font-display text-xl font-semibold ${style.text}`}>{data.type}</span>
+        <span className={`font-display text-xl font-extrabold ${style.text}`}>{data.type}</span>
         {data.certified && (
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${style.badge}`}

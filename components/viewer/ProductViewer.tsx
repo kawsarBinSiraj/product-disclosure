@@ -127,7 +127,7 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
       role="group"
       aria-roledescription="3D viewer"
       aria-label={`${productName}, interactive 3D model. Drag to rotate, scroll or pinch to zoom.`}
-      className={`isolate h-full w-full overflow-hidden bg-[radial-gradient(120%_90%_at_50%_28%,#ffffff_0%,#fdf8e6_55%,#f1e6c6_100%)] ${
+      className={`isolate h-full w-full overflow-hidden bg-[radial-gradient(120%_90%_at_50%_28%,#ffffff_0%,#f4f7f1_55%,#e2eadb_100%)] ${
         pseudoFullscreen ? "fixed inset-0 z-[90]" : "relative"
       }`}
     >

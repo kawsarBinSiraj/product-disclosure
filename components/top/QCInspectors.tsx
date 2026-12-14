@@ -48,14 +48,14 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
   return (
     <div
       ref={rootRef}
-      className="relative flex h-full flex-col justify-center gap-2 rounded-2xl border border-amber-200/80 bg-white/80 p-3 shadow-sm"
+      className="relative flex h-full flex-col justify-center gap-2.5 p-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium tracking-wider text-stone-500 uppercase">
+        <span className="text-[13px] text-stone-500">
           Quality checked by
         </span>
         <span
-          className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-1 text-xs font-semibold text-white shadow-sm"
+          className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-1 text-xs font-semibold text-white"
           aria-label={`Overall QC score ${average.toFixed(1)} out of 10`}
         >
           <ShieldCheck className="size-3.5" aria-hidden />
@@ -94,7 +94,7 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
                     setOpenId(inspector.id);
                   }
                 }}
-                className={`relative block rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+                className={`relative block rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
                   isOpen ? "-translate-y-0.5 ring-2 ring-forest" : "hover:-translate-y-0.5"
                 }`}
               >
@@ -104,7 +104,7 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
                   width={48}
                   height={48}
                   unoptimized
-                  className="size-12 rounded-xl object-cover shadow-sm"
+                  className="size-12 rounded-full object-cover ring-1 ring-line"
                 />
                 <span className="absolute -top-1.5 -right-1.5 rounded-full bg-melon px-1.5 py-px text-[10px] leading-4 font-bold text-white tabular-nums shadow ring-2 ring-white">
                   {inspector.score.toFixed(1)}
@@ -130,7 +130,7 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
             onPointerLeave={(e) => {
               if (e.pointerType === "mouse" && modeRef.current === "hover") scheduleClose();
             }}
-            className="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right rounded-2xl border border-amber-200 bg-white p-4 shadow-xl"
+            className="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right rounded-2xl bg-white p-4 shadow-[0_24px_48px_-20px_rgba(15,61,36,0.35)] ring-1 ring-line"
           >
             <InspectorDetail inspector={active} />
           </motion.div>
@@ -150,7 +150,7 @@ function InspectorDetail({ inspector }: { inspector: QCInspector }) {
           width={40}
           height={40}
           unoptimized
-          className="size-10 rounded-xl"
+          className="size-10 rounded-full object-cover"
         />
         <div className="min-w-0">
           <p className="truncate font-semibold text-stone-900">{inspector.name}</p>
@@ -158,10 +158,10 @@ function InspectorDetail({ inspector }: { inspector: QCInspector }) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-4 rounded-xl bg-cream p-3">
+      <div className="mt-3 flex items-center gap-4 rounded-xl bg-paper p-3">
         <ScoreRing score={inspector.score} />
         <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-wider text-stone-500 uppercase">
+          <p className="text-xs text-stone-500">
             Checked
           </p>
           <p className="font-semibold text-forest">{inspector.checked}</p>
@@ -191,13 +191,13 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e7e5e4" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e3ecdc" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#14532d"
+          stroke="#0f3d24"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -208,7 +208,7 @@ function ScoreRing({ score }: { score: number }) {
       </svg>
       <span className="absolute inset-0 grid place-items-center">
         <span className="text-center leading-none">
-          <CountUp value={score} className="block font-display text-lg font-semibold text-stone-900 tabular-nums" />
+          <CountUp value={score} className="block font-display text-lg font-extrabold text-ink tabular-nums" />
           <span className="text-[10px] text-stone-500">/10</span>
         </span>
       </span>

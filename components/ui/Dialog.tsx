@@ -124,19 +124,19 @@ export function Dialog({
               aria-describedby={description ? descId : undefined}
               className={
                 isSheet
-                  ? "pointer-events-auto relative flex h-full w-full flex-col overflow-y-auto bg-cream shadow-2xl"
-                  : "pointer-events-auto relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream shadow-2xl"
+                  ? "pointer-events-auto relative flex h-full w-full flex-col overflow-y-auto bg-paper shadow-2xl"
+                  : "pointer-events-auto relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[1.75rem] bg-paper shadow-2xl"
               }
               initial={isSheet ? { x: "100%" } : { opacity: 0, y: 24, scale: 0.97 }}
               animate={isSheet ? { x: 0 } : { opacity: 1, y: 0, scale: 1 }}
               exit={isSheet ? { x: "100%" } : { opacity: 0, y: 16, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
             >
-              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-amber-200/70 bg-cream/95 px-6 py-4 backdrop-blur">
+              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper/95 px-6 py-4 backdrop-blur">
                 <div>
                   <h2
                     id={titleId}
-                    className="font-display text-xl font-semibold text-forest"
+                    className="font-display text-xl font-extrabold text-forest"
                   >
                     {title}
                   </h2>
@@ -150,7 +150,7 @@ export function Dialog({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className="-mr-2 rounded-full p-2 text-stone-600 transition hover:bg-amber-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  className="-mr-2 rounded-full p-2 text-stone-600 transition hover:bg-forest-soft hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                 >
                   <X className="size-5" aria-hidden />
                 </button>

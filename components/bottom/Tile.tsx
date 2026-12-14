@@ -3,9 +3,7 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
-const lift = { y: -3, boxShadow: "0 10px 24px -12px rgba(20,83,45,0.35)" };
-
-/** Shared bottom-bar tile shell with hover lift. Renders a button when `onClick` is set. */
+/** Shared bottom-bar cell. Renders a button (with a hover tint) when `onClick` is set. */
 export function Tile({
   icon,
   label,
@@ -22,14 +20,14 @@ export function Tile({
   ariaLabel?: string;
 }) {
   const className =
-    "flex h-full w-full items-start gap-3 rounded-2xl border border-amber-200/80 bg-white/80 p-3.5 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+    "flex h-full w-full items-start gap-3.5 rounded-[1.5rem] p-3.5 text-left";
   const content = (
     <>
       <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${iconClassName}`}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-medium tracking-wider text-stone-500 uppercase">
+        <span className="block text-[13px] text-stone-500">
           {label}
         </span>
         {children}
@@ -41,20 +39,17 @@ export function Tile({
     return (
       <motion.button
         type="button"
-        whileHover={lift}
         whileTap={{ scale: 0.99 }}
         onClick={onClick}
         aria-label={ariaLabel}
         aria-haspopup="dialog"
-        className={className}
+        className={`${className} transition-colors hover:bg-forest-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
       >
         {content}
       </motion.button>
     );
   }
   return (
-    <motion.div whileHover={lift} className={className}>
-      {content}
-    </motion.div>
+    <div className={className}>{content}</div>
   );
 }

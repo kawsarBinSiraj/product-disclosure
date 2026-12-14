@@ -22,9 +22,9 @@ npm run dev      # http://localhost:3000
 
 ```
 app/
-  layout.tsx          Fonts (Inter, Fraunces) and metadata
+  layout.tsx          Fonts (Bricolage Grotesque for headings, Archivo for body) and metadata
   page.tsx            Page shell: intro, card, footer
-  globals.css         Theme tokens (cream, frame, forest, melon)
+  globals.css         Theme tokens (paper, line, forest, melon)
 components/
   ProductCard.tsx     The card: top bar, 3D stage, bottom bar
   top/                ProducerBadge (drawer), ProductTitle, QCInspectors (popover)

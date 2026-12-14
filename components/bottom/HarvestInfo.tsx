@@ -41,7 +41,7 @@ export function HarvestInfo({ harvestedAt }: { harvestedAt: string }) {
 
   return (
     <Tile icon={<CalendarClock className="size-5" aria-hidden />} label="Harvested">
-      <time dateTime={harvestedAt} className="mt-0.5 block font-semibold text-stone-900">
+      <time dateTime={harvestedAt} className="mt-0.5 block font-display text-[17px] font-bold text-ink">
         {formatDate(harvestedAt)}, {formatTime(harvestedAt)}
       </time>
       <span
