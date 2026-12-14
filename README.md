@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shobuj Passport — Product Transparency Page
 
-## Getting Started
+A single-page product "passport" for a watermelon from Rangabali, coastal Bangladesh. It shows the producer, the QC inspectors, a 3D viewer you can slice open, and the harvest, origin and production details.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, React Three Fiber and drei, framer-motion, and lucide-react.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command         | What it does                      |
+| --------------- | --------------------------------- |
+| `npm run dev`   | Starts the dev server             |
+| `npm run build` | Builds for production             |
+| `npm start`     | Serves the production build       |
+| `npm run lint`  | Runs ESLint                       |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  layout.tsx          Fonts (Inter, Fraunces) and metadata
+  page.tsx            Page shell: nav, hero, card, footer
+  globals.css         Theme tokens (cream, frame, forest, melon)
+components/
+  ProductCard.tsx     The card: top bar, 3D stage, bottom bar
+  top/                ProducerBadge (drawer), ProductTitle, QCInspectors (popover)
+  viewer/             ProductViewer (canvas), Watermelon, Hotspot, ViewerToolbar, Loader
+  bottom/             HarvestInfo, OriginInfo (map modal), ProductionType, Tile
+  ui/                 Dialog, CountUp, format helpers
+data/product.ts       All page content
+types/product.ts      Data types
+public/               Avatars, farm image, no-WebGL fallback image
+```
 
-## Learn More
+## Changing content
 
-To learn more about Next.js, take a look at the following resources:
+All content lives in `data/product.ts`: the producer, product, inspectors, harvest time, origin, production type and hotspots.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Hotspots:** set `position` to a point on the melon's surface, as `[x, y, z]`. The radius is about 1.
+- **Production type:** `kind` can be `"Organic"`, `"Conventional"` or `"Hydroponic"`. Each one has its own colour.
+- **Your own 3D model:** set `modelUrl` to a GLB file, for example one in `public/`. It is loaded through `useGLTF`, and the Slice button is hidden because slicing only works on the built-in watermelon.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 3D viewer notes
 
-## Deploy on Vercel
+- The viewer loads only in the browser, through `next/dynamic` with `ssr: false`.
+- The watermelon is generated in code: textures are drawn on a canvas, and the seeds are drawn as a single instanced mesh.
+- **Rendering on demand:** the canvas renders only when something changes, or while auto-rotate is on.
+- **Auto-rotate:** it pauses when you drag and resumes 3 seconds later. With reduced motion turned on, it starts off.
+- **Hotspots:** these are page elements, not drei `<Html>`. That component left the first hotspot empty under React 19. Each frame, the 3D point is converted to a screen position, and labels on the far side of the fruit are hidden.
+- **Lighting:** the `studio` environment preset loads from a CDN. If that fails, a local studio lighting setup is used instead.
+- **No WebGL:** the page shows `public/watermelon-fallback.svg` in place of the viewer.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Gotchas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next 16 has `cacheComponents` turned on. Don't call `Date.now()` during render, because it breaks prerendering. `HarvestInfo` reads the current time through `useSyncExternalStore` instead.
+- Dates are formatted in the `Asia/Dhaka` time zone (`components/ui/format.ts`).
