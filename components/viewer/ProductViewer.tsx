@@ -219,11 +219,23 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
         <NoWebGL productName={productName} />
       )}
 
-      {/* Top-left status chip */}
+      {/* Top bar: status chip (left) + viewer controls (right), one row */}
       {webglOk && (
-        <div className="pointer-events-none absolute top-3 left-3 z-30 flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-forest shadow-sm ring-1 ring-black/5 backdrop-blur">
-          <span className="size-1.5 rounded-full bg-green-500" aria-hidden />
-          {sliced ? "Inside view" : "Interactive 3D"}
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-40 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-forest shadow-sm ring-1 ring-black/5 backdrop-blur">
+            <span className="size-1.5 rounded-full bg-green-500" aria-hidden />
+            {sliced ? "Inside view" : "Interactive 3D"}
+          </div>
+          <ViewerToolbar
+            sliced={sliced}
+            canSlice={canSlice}
+            onToggleSlice={toggleSlice}
+            autoRotate={autoRotateEnabled}
+            onToggleAutoRotate={() => setAutoRotatePref(!autoRotateEnabled)}
+            onReset={resetView}
+            fullscreen={fullscreen}
+            onToggleFullscreen={toggleFullscreen}
+          />
         </div>
       )}
 
@@ -231,10 +243,10 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
       <AnimatePresence>
         {sliced && (
           <motion.p
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="pointer-events-none absolute inset-x-0 top-12 z-30 mx-auto w-fit max-w-[90%] rounded-full bg-stone-900/80 px-3 py-1 text-center text-xs font-medium text-white backdrop-blur sm:top-3"
+            exit={{ opacity: 0, y: 6 }}
+            className="pointer-events-none absolute inset-x-0 bottom-4 z-30 mx-auto w-fit max-w-[90%] rounded-full bg-stone-900/80 px-3 py-1 text-center text-xs font-medium text-white backdrop-blur"
             aria-live="polite"
           >
             Deep red flesh · mature black seeds · thin, firm rind
@@ -250,7 +262,7 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.4 }}
-            className="pointer-events-none absolute inset-x-0 bottom-16 z-20 flex flex-col items-center text-forest/70 sm:bottom-6"
+            className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex flex-col items-center text-forest/70"
             aria-hidden
           >
             <svg width="150" height="34" viewBox="0 0 150 34" fill="none">
@@ -267,19 +279,6 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
           </motion.div>
         )}
       </AnimatePresence>
-
-      {webglOk && (
-        <ViewerToolbar
-          sliced={sliced}
-          canSlice={canSlice}
-          onToggleSlice={toggleSlice}
-          autoRotate={autoRotateEnabled}
-          onToggleAutoRotate={() => setAutoRotatePref(!autoRotateEnabled)}
-          onReset={resetView}
-          fullscreen={fullscreen}
-          onToggleFullscreen={toggleFullscreen}
-        />
-      )}
     </div>
   );
 }

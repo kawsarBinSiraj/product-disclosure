@@ -28,7 +28,7 @@ export function ViewerToolbar({
     <div
       role="toolbar"
       aria-label="3D viewer controls"
-      className="absolute right-3 bottom-3 z-40 flex items-center gap-1 rounded-full bg-white/90 p-1 shadow-[0_12px_32px_-12px_rgba(15,61,36,0.4)] ring-1 ring-line backdrop-blur"
+      className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-lg bg-white/90 p-1 shadow-[0_12px_32px_-12px_rgba(15,61,36,0.4)] ring-1 ring-line backdrop-blur"
     >
       <IconButton label="Reset view" onClick={onReset}>
         <RotateCcw className="size-4" aria-hidden />
@@ -56,7 +56,7 @@ export function ViewerToolbar({
           onClick={onToggleSlice}
           aria-pressed={sliced}
           aria-label={sliced ? "Close the watermelon" : "Slice the watermelon open"}
-          className={`ml-0.5 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+          className={`ml-0.5 inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
             sliced
               ? "bg-forest text-white hover:bg-forest/90"
               : "bg-melon text-white hover:bg-melon/90"
@@ -88,7 +88,7 @@ function IconButton({
       aria-label={label}
       aria-pressed={pressed}
       title={label}
-      className="grid size-9 place-items-center rounded-full text-stone-700 transition hover:bg-forest-soft hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+      className="grid size-9 place-items-center rounded-lg text-stone-700 transition hover:bg-forest-soft hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
       {children}
     </button>

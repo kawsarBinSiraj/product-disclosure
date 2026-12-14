@@ -10,11 +10,38 @@ import { formatDateTime } from "@/components/ui/format";
 
 type OpenMode = "hover" | "click";
 
+const POPOVER_WIDTH = 288; // px
+const EDGE_GAP = 12; // min px between popover and viewport edge
+const ARROW_INSET = 18; // keep arrow clear of the rounded corners
+
 export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const modeRef = useRef<OpenMode>("hover");
   const closeTimer = useRef<number | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
+  // Popover x-offset inside the row, and the arrow's x inside the popover.
+  const [pos, setPos] = useState<{ left: number; arrow: number } | null>(null);
+
+  // Center the popover under the avatar, keep it on screen, aim the arrow at the avatar.
+  const measure = (btn: HTMLElement) => {
+    const row = rowRef.current;
+    if (!row) return null;
+    const width = Math.min(POPOVER_WIDTH, window.innerWidth - 40);
+    const center = btn.getBoundingClientRect().left + btn.offsetWidth / 2;
+    const left = Math.min(
+      Math.max(center - width / 2, EDGE_GAP),
+      window.innerWidth - EDGE_GAP - width,
+    );
+    const arrow = Math.min(Math.max(center - left, ARROW_INSET), width - ARROW_INSET);
+    return { left: left - row.getBoundingClientRect().left, arrow };
+  };
+
+  const openFor = (id: string, btn: HTMLElement) => {
+    setPos(measure(btn));
+    setOpenId(id);
+  };
 
   const average =
     inspectors.reduce((sum, i) => sum + i.score, 0) / Math.max(inspectors.length, 1);
@@ -43,6 +70,17 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
     };
   }, [openId]);
 
+  // Re-aim on resize (rotation, mobile URL bar) while open.
+  useEffect(() => {
+    if (!openId) return;
+    const onResize = () => {
+      const btn = buttonRefs.current.get(openId);
+      if (btn) setPos(measure(btn));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [openId]);
+
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   return (
@@ -64,78 +102,97 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
         </span>
       </div>
 
-      <ul className="flex items-center gap-2.5" aria-label="QC inspectors">
-        {inspectors.map((inspector) => {
-          const isOpen = openId === inspector.id;
-          return (
-            <li key={inspector.id}>
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls="qc-popover"
-                aria-label={`${inspector.name}, ${inspector.role}. Score ${inspector.score} out of 10. Show details`}
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== "mouse") return;
-                  cancelClose();
-                  if (openId === null || modeRef.current === "hover") {
-                    modeRef.current = "hover";
-                    setOpenId(inspector.id);
-                  }
-                }}
-                onPointerLeave={(e) => {
-                  if (e.pointerType === "mouse" && modeRef.current === "hover") scheduleClose();
-                }}
-                onClick={() => {
-                  cancelClose();
-                  if (isOpen && modeRef.current === "click") {
-                    setOpenId(null);
-                  } else {
-                    modeRef.current = "click";
-                    setOpenId(inspector.id);
-                  }
-                }}
-                className={`relative block rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-                  isOpen ? "-translate-y-0.5 ring-2 ring-forest" : "hover:-translate-y-0.5"
-                }`}
-              >
-                <Image
-                  src={inspector.avatar}
-                  alt=""
-                  width={48}
-                  height={48}
-                  unoptimized
-                  className="size-12 rounded-full object-cover ring-1 ring-line"
-                />
-                <span className="absolute -top-1.5 -right-1.5 rounded-full bg-melon px-1.5 py-px text-[10px] leading-4 font-bold text-white tabular-nums shadow ring-2 ring-white">
-                  {inspector.score.toFixed(1)}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Popover anchors to the avatar row, not the whole cell */}
+      <div ref={rowRef} className="relative">
+        <ul className="flex items-center gap-2.5" aria-label="QC inspectors">
+          {inspectors.map((inspector) => {
+            const isOpen = openId === inspector.id;
+            return (
+              <li key={inspector.id}>
+                <button
+                  ref={(el) => {
+                    if (el) buttonRefs.current.set(inspector.id, el);
+                    else buttonRefs.current.delete(inspector.id);
+                  }}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls="qc-popover"
+                  aria-label={`${inspector.name}, ${inspector.role}. Score ${inspector.score} out of 10. Show details`}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    cancelClose();
+                    if (openId === null || modeRef.current === "hover") {
+                      modeRef.current = "hover";
+                      openFor(inspector.id, e.currentTarget);
+                    }
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse" && modeRef.current === "hover") scheduleClose();
+                  }}
+                  onClick={(e) => {
+                    cancelClose();
+                    if (isOpen && modeRef.current === "click") {
+                      setOpenId(null);
+                    } else {
+                      modeRef.current = "click";
+                      openFor(inspector.id, e.currentTarget);
+                    }
+                  }}
+                  className="group relative block rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  {/* Only the photo zooms + tilts; the score badge stays put */}
+                  <Image
+                    src={inspector.avatar}
+                    alt=""
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className={`size-12 rounded-full object-cover ring-1 ring-line transition-transform duration-200 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+                      isOpen ? "scale-110 rotate-6" : "group-hover:scale-110 group-hover:rotate-6"
+                    }`}
+                  />
+                  <span className="absolute -top-1.5 -right-1.5 rounded-full bg-melon px-1.5 py-px text-[10px] leading-4 font-bold text-white tabular-nums shadow ring-2 ring-white">
+                    {inspector.score.toFixed(1)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
 
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            id="qc-popover"
-            key={active.id}
-            role="dialog"
-            aria-label={`Inspection by ${active.name}`}
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
-            onPointerEnter={(e) => e.pointerType === "mouse" && cancelClose()}
-            onPointerLeave={(e) => {
-              if (e.pointerType === "mouse" && modeRef.current === "hover") scheduleClose();
-            }}
-            className="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right rounded-2xl bg-white p-4 shadow-[0_24px_48px_-20px_rgba(15,61,36,0.35)] ring-1 ring-line"
-          >
-            <InspectorDetail inspector={active} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {active && pos && (
+            <motion.div
+              id="qc-popover"
+              key={active.id}
+              role="dialog"
+              aria-label={`Inspection by ${active.name}`}
+              initial={{ opacity: 0, y: -6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.98 }}
+              transition={{ duration: 0.18 }}
+              onPointerEnter={(e) => e.pointerType === "mouse" && cancelClose()}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse" && modeRef.current === "hover") scheduleClose();
+              }}
+              style={{
+                left: pos.left,
+                width: `min(${POPOVER_WIDTH}px, calc(100vw - 40px))`,
+                transformOrigin: `${pos.arrow}px top`,
+              }}
+              className="absolute top-full z-40 mt-3 rounded-lg bg-white p-4 shadow-[0_24px_48px_-20px_rgba(15,61,36,0.35)] ring-1 ring-line"
+            >
+              {/* Arrow pointing at the hovered avatar */}
+              <span
+                aria-hidden
+                style={{ left: pos.arrow }}
+                className="absolute top-[-6.5px] size-3 -translate-x-1/2 rotate-45 rounded-tl-xs border-t border-l border-line bg-white"
+              />
+              <InspectorDetail inspector={active} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

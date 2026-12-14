@@ -37,7 +37,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         initial="hidden"
         animate="show"
         aria-label={`${product.name} product passport`}
-        className="mx-auto w-full max-w-[1120px] rounded-[2rem] bg-white shadow-[0_1px_2px_rgba(15,61,36,0.06),0_40px_80px_-48px_rgba(15,61,36,0.5)] ring-1 ring-line"
+        className="mx-auto w-full max-w-[1120px] rounded-xl bg-white shadow-[0px_6px_24px_0px_rgba(0,0,0,0.05),0px_0px_0px_1px_rgba(0,0,0,0.08)]"
       >
         {/* 1 · Top bar: producer · product · QC inspectors */}
         <header className="relative z-20 grid divide-y divide-line md:grid-cols-[1fr_1.4fr_1fr] md:divide-x md:divide-y-0">
