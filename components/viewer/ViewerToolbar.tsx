@@ -1,0 +1,96 @@
+"use client";
+
+import { Maximize2, Minimize2, Pause, Play, RotateCcw, Slice, X } from "lucide-react";
+import type { ReactNode } from "react";
+
+interface ViewerToolbarProps {
+  sliced: boolean;
+  canSlice: boolean;
+  onToggleSlice: () => void;
+  autoRotate: boolean;
+  onToggleAutoRotate: () => void;
+  onReset: () => void;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
+}
+
+export function ViewerToolbar({
+  sliced,
+  canSlice,
+  onToggleSlice,
+  autoRotate,
+  onToggleAutoRotate,
+  onReset,
+  fullscreen,
+  onToggleFullscreen,
+}: ViewerToolbarProps) {
+  return (
+    <div
+      role="toolbar"
+      aria-label="3D viewer controls"
+      className="absolute right-3 bottom-3 z-40 flex items-center gap-1 rounded-full bg-white/85 p-1 shadow-lg ring-1 ring-black/5 backdrop-blur"
+    >
+      <IconButton label="Reset view" onClick={onReset}>
+        <RotateCcw className="size-4" aria-hidden />
+      </IconButton>
+      <IconButton
+        label={autoRotate ? "Pause auto-rotate" : "Start auto-rotate"}
+        pressed={autoRotate}
+        onClick={onToggleAutoRotate}
+      >
+        {autoRotate ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+      </IconButton>
+      <IconButton
+        label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        onClick={onToggleFullscreen}
+      >
+        {fullscreen ? (
+          <Minimize2 className="size-4" aria-hidden />
+        ) : (
+          <Maximize2 className="size-4" aria-hidden />
+        )}
+      </IconButton>
+      {canSlice && (
+        <button
+          type="button"
+          onClick={onToggleSlice}
+          aria-pressed={sliced}
+          aria-label={sliced ? "Close the watermelon" : "Slice the watermelon open"}
+          className={`ml-0.5 inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+            sliced
+              ? "bg-stone-900 text-white hover:bg-stone-800"
+              : "bg-melon text-white hover:bg-rose-700"
+          }`}
+        >
+          {sliced ? <X className="size-4" aria-hidden /> : <Slice className="size-4" aria-hidden />}
+          {sliced ? "Close" : "Slice"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function IconButton({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string;
+  pressed?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      className="grid size-9 place-items-center rounded-full text-stone-700 transition hover:bg-amber-100 hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+    >
+      {children}
+    </button>
+  );
+}
