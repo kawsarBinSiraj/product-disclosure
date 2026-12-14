@@ -1,8 +1,8 @@
 import { ProductCard } from "@/components/ProductCard";
-import { productPassport } from "@/data/product";
+import { productSourceRecord } from "@/data/product";
 
 export default function Home() {
-  const { product } = productPassport;
+  const { product } = productSourceRecord;
 
   return (
     <main className="relative flex-1 overflow-x-clip pb-10">
@@ -19,17 +19,17 @@ export default function Home() {
           <span className="sm:block">See how it was checked.</span>
         </p>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
-          Every fruit carries a passport: the farmer, the inspectors and their scores,
+          Every fruit carries a source record: the farmer, the inspectors and their scores,
           when and where it was harvested, and how it was grown.
         </p>
       </section>
 
       <div className="px-2.5 sm:px-6">
-        <ProductCard data={productPassport} />
+        <ProductCard data={productSourceRecord} />
       </div>
 
       <footer className="mx-auto max-w-[1120px] px-4 pt-6 text-center text-xs text-stone-500">
-        Passport {product.batchId} · Sample data for demonstration.
+        Source Record {product.batchId} · Sample data for demonstration.
       </footer>
     </main>
   );

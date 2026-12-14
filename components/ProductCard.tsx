@@ -2,7 +2,7 @@
 
 import { MotionConfig, motion, type Variants } from "framer-motion";
 import dynamic from "next/dynamic";
-import type { ProductPassport } from "@/types/product";
+import type { ProductSourceRecord } from "@/types/product";
 import { HarvestInfo } from "./bottom/HarvestInfo";
 import { OriginInfo } from "./bottom/OriginInfo";
 import { ProductionType } from "./bottom/ProductionType";
@@ -27,7 +27,7 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
 };
 
-export function ProductCard({ data }: { data: ProductPassport }) {
+export function ProductCard({ data }: { data: ProductSourceRecord }) {
   const { producer, product, qcInspectors, harvestedAt, harvestedDaysAgo, origin, productionType, hotspots } = data;
 
   return (
@@ -36,7 +36,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         variants={container}
         initial="hidden"
         animate="show"
-        aria-label={`${product.name} product passport`}
+        aria-label={`${product.name} product source record`}
         className="mx-auto w-full max-w-[1120px] rounded-xl bg-white shadow-[0px_6px_24px_0px_rgba(0,0,0,0.05),0px_0px_0px_1px_rgba(0,0,0,0.08)]"
       >
         {/* 1 · Top bar: producer · product · QC inspectors */}

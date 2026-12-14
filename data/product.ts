@@ -1,10 +1,10 @@
-import type { ProductPassport } from "@/types/product";
+import type { ProductSourceRecord } from "@/types/product";
 
 /**
- * Sample passport data. Shaped so it can be swapped for an API response
- * (e.g. `await fetch("/api/passports/RB-1212-07").then(r => r.json())`).
+ * Sample source record data. Shaped so it can be swapped for an API response
+ * (e.g. `await fetch("/api/source-records/RB-1212-07").then(r => r.json())`).
  */
-export const productPassport: ProductPassport = {
+export const productSourceRecord: ProductSourceRecord = {
   producer: {
     name: "Abdul Karim",
     farm: "Karim Agro Farm",
