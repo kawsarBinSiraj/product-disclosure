@@ -125,7 +125,7 @@ export function Dialog({
               className={
                 isSheet
                   ? "pointer-events-auto relative flex h-full w-full flex-col overflow-y-auto bg-paper shadow-2xl"
-                  : "pointer-events-auto relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[1.75rem] bg-paper shadow-2xl"
+                  : "pointer-events-auto relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl bg-paper shadow-2xl"
               }
               initial={isSheet ? { x: "100%" } : { opacity: 0, y: 24, scale: 0.97 }}
               animate={isSheet ? { x: 0 } : { opacity: 1, y: 0, scale: 1 }}
