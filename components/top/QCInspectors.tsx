@@ -138,20 +138,30 @@ export function QCInspectors({ inspectors }: { inspectors: QCInspector[] }) {
                       openFor(inspector.id, e.currentTarget);
                     }
                   }}
-                  className="group relative block rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                  className="group relative block cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                 >
-                  {/* Only the photo zooms + tilts; the score badge stays put */}
-                  <Image
-                    src={inspector.avatar}
-                    alt=""
-                    width={48}
-                    height={48}
-                    unoptimized
-                    className={`size-12 rounded-full object-cover ring-1 ring-line transition-transform duration-200 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
-                      isOpen ? "scale-110 rotate-6" : "group-hover:scale-110 group-hover:rotate-6"
+                  {/* Fixed 48px circle. Hover/open: soft shadow on the frame, badge turns melon. */}
+                  <span
+                    className={`relative isolate block size-12 overflow-hidden rounded-full ring-1 ring-line transition-shadow duration-200 ease-out ${
+                      isOpen
+                        ? "shadow-[0px_8px_20px_-6px_rgba(15,61,36,0.45)]"
+                        : "group-hover:shadow-[0px_8px_20px_-6px_rgba(15,61,36,0.45)]"
                     }`}
-                  />
-                  <span className="absolute -top-1.5 -right-1.5 rounded-full bg-melon px-1.5 py-px text-[10px] leading-4 font-bold text-white tabular-nums shadow ring-2 ring-white">
+                  >
+                    <Image
+                      src={inspector.avatar}
+                      alt=""
+                      width={48}
+                      height={48}
+                      unoptimized
+                      className="size-full object-cover"
+                    />
+                  </span>
+                  <span
+                    className={`absolute -top-1.5 -right-1.5 rounded-full px-1.5 py-px text-[10px] leading-4 font-bold text-white tabular-nums shadow ring-2 ring-white transition-colors duration-200 ${
+                      isOpen ? "bg-melon" : "bg-forest group-hover:bg-melon"
+                    }`}
+                  >
                     {inspector.score.toFixed(1)}
                   </span>
                 </button>

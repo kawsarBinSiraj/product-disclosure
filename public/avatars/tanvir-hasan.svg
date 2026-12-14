@@ -9,5 +9,4 @@
   <circle cx="48" cy="40" r="17" fill="#a8744c"/>
   <path d="M14 96c3-20 17-31 34-31s31 11 34 31z" fill="#a8744c"/>
   <path d="M31 36c0-12 8-19 17-19s17 7 17 19c-4-6-10-8-17-8s-13 2-17 8z" fill="#1f1a17" opacity="0.85"/>
-  <text x="80" y="88" text-anchor="end" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#ffffff" opacity="0.9">TH</text>
 </svg>
