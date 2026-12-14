@@ -16,7 +16,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`Producer: ${producer.name}, ${producer.farm}. Open profile`}
-        className="group flex h-full w-full items-center gap-3.5 rounded-[1.5rem] p-3 text-left transition-colors hover:bg-forest-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+        className="group relative isolate flex h-full w-full cursor-pointer items-center gap-3.5 rounded-xl p-3 text-left before:absolute before:inset-0 before:-z-10 before:rounded-xl before:bg-forest-soft/60 before:opacity-0 before:transition-opacity before:duration-300 before:ease-out hover:before:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
       >
         <span className="relative shrink-0">
           <Image
@@ -33,11 +33,11 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
             </span>
           )}
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 transition-transform duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
           <span className="block text-[13px] text-stone-500">
             Producer
           </span>
-          <span className="block truncate font-display text-[17px] font-bold text-ink">
+          <span className="block truncate font-display text-[17px] font-bold text-ink transition-colors duration-300 ease-out group-hover:text-forest">
             {producer.name}
           </span>
           <span className="block truncate text-sm text-stone-600">{producer.farm}</span>
@@ -49,7 +49,7 @@ export function ProducerBadge({ producer }: { producer: Producer }) {
           )}
         </span>
         <ChevronRight
-          className="size-4 shrink-0 text-stone-400 transition group-hover:translate-x-0.5 group-hover:text-forest"
+          className="size-4 shrink-0 text-stone-400 transition duration-300 ease-out group-hover:translate-x-0.5 group-hover:text-forest"
           aria-hidden
         />
       </button>
