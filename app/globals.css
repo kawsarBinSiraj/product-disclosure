@@ -52,24 +52,24 @@ body {
   display: none;
 }
 
-/* Vertical grid dividers that fade toward the card's outer edge:
-   -t fades out at the top (header), -b fades out at the bottom (footer). */
+/* Vertical grid dividers: solid in the middle, fading out toward the top and bottom. */
 @media (width >= 48rem) {
-  :is(.divide-x-fade-t, .divide-x-fade-b) > * + * {
+  .divide-x-fade > * + * {
     position: relative;
   }
-  :is(.divide-x-fade-t, .divide-x-fade-b) > * + *::before {
+  .divide-x-fade > * + *::before {
     content: "";
     position: absolute;
     inset-block: 0;
     left: 0;
     width: 1px;
     pointer-events: none;
-  }
-  .divide-x-fade-t > * + *::before {
-    background: linear-gradient(to bottom, transparent, var(--color-line));
-  }
-  .divide-x-fade-b > * + *::before {
-    background: linear-gradient(to top, transparent, var(--color-line));
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-line) 35%,
+      var(--color-line) 65%,
+      transparent
+    );
   }
 }
