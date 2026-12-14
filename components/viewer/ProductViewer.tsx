@@ -142,6 +142,8 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
             camera={{ position: DEFAULT_CAMERA, fov: 38, near: 0.1, far: 50 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             onPointerMissed={() => setActiveHotspot(null)}
+            // Drag-to-rotate affordance: open hand on hover, closed while dragging.
+            className="cursor-grab active:cursor-grabbing"
             style={{ touchAction: "none" }}
           >
             <ambientLight intensity={0.4} />

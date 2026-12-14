@@ -52,11 +52,11 @@ export function ProductCard({ data }: { data: ProductPassport }) {
           </motion.div>
         </header>
 
-        {/* 2 · Center stage: 360° viewer */}
+        {/* 2 · Center stage: 360° viewer. Height follows width (4:3), clamped to 520px – 85vh on md+ */}
         <motion.section
           variants={item}
           aria-label="360° product viewer"
-          className="relative z-10 aspect-[4/5] overflow-hidden border-y border-line sm:aspect-[5/4] md:grid md:aspect-auto md:min-h-[90vh]"
+          className="relative z-10 aspect-[4/5] w-full overflow-hidden border-y border-line sm:aspect-[5/4] md:aspect-[4/3] md:max-h-[85vh] md:min-h-[520px]"
         >
           <ProductViewer
             productName={product.name}

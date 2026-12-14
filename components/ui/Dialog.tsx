@@ -55,8 +55,15 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
+    // Lock page scroll. Hiding the scrollbar would widen the page and make
+    // it jump sideways, so pad the body by the scrollbar's width instead.
+    const { overflow, paddingRight } = document.body.style;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbar > 0) {
+      const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${current + scrollbar}px`;
+    }
 
     const raf = requestAnimationFrame(() => {
       panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
@@ -89,6 +96,7 @@ export function Dialog({
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
       previouslyFocused?.focus?.();
     };
   }, [open]);

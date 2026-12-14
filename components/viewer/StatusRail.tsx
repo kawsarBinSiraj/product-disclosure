@@ -18,18 +18,20 @@ export function StatusRail({ status }: { status: string }) {
       transition={{ duration: 0.6, ease: easeOut, delay: 0.4 }}
       className="pointer-events-none absolute inset-y-0 right-6 z-30 hidden flex-col items-center justify-center gap-5 md:flex"
     >
+      {/* Fixed-length slot sized for the longest label, so swapping text
+          never resizes the rail (no jump); text sits against the line. */}
       <span
         aria-live="polite"
-        className="relative grid overflow-hidden text-[11px] font-semibold tracking-[0.35em] text-forest/70 uppercase [writing-mode:vertical-rl]"
+        className="relative flex h-44 flex-col items-center justify-end overflow-hidden"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={status}
-            initial={{ x: "100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "-100%", opacity: 0 }}
-            transition={{ duration: 0.4, ease: easeOut }}
-            className="block"
+            initial={{ y: 28, opacity: 0, filter: "blur(4px)" }}
+            animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+            exit={{ y: -28, opacity: 0, filter: "blur(4px)" }}
+            transition={{ duration: 0.45, ease: easeOut }}
+            className="block text-[11px] font-semibold tracking-[0.35em] whitespace-nowrap text-forest/70 uppercase [writing-mode:vertical-rl]"
           >
             {status}
           </motion.span>
