@@ -16,6 +16,25 @@ const FOCUSABLE =
 
 const noopSubscribe = () => () => {};
 
+/**
+ * Lock page scroll and return the unlock function. Hiding the scrollbar would
+ * widen the page and make it jump sideways, so the body is padded by the
+ * scrollbar's width instead.
+ */
+function lockScroll() {
+  const { overflow, paddingRight } = document.body.style;
+  const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+  document.body.style.overflow = "hidden";
+  if (scrollbar > 0) {
+    const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+    document.body.style.paddingRight = `${current + scrollbar}px`;
+  }
+  return () => {
+    document.body.style.overflow = overflow;
+    document.body.style.paddingRight = paddingRight;
+  };
+}
+
 interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -52,18 +71,24 @@ export function Dialog({
     onCloseRef.current = onClose;
   }, [onClose]);
 
+  // Scroll lock is taken on open but released only after the exit animation
+  // finishes: releasing it on close would bring the scrollbar back mid-animation,
+  // narrowing the overlay and nudging the closing panel sideways.
+  const unlockRef = useRef<(() => void) | null>(null);
+  const releaseScroll = () => {
+    unlockRef.current?.();
+    unlockRef.current = null;
+  };
+
+  useEffect(() => {
+    if (open && !unlockRef.current) unlockRef.current = lockScroll();
+  }, [open]);
+
+  useEffect(() => releaseScroll, []);
+
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    // Lock page scroll. Hiding the scrollbar would widen the page and make
-    // it jump sideways, so pad the body by the scrollbar's width instead.
-    const { overflow, paddingRight } = document.body.style;
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = "hidden";
-    if (scrollbar > 0) {
-      const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-      document.body.style.paddingRight = `${current + scrollbar}px`;
-    }
 
     const raf = requestAnimationFrame(() => {
       panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
@@ -95,8 +120,6 @@ export function Dialog({
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
-      document.body.style.paddingRight = paddingRight;
       previouslyFocused?.focus?.();
     };
   }, [open]);
@@ -106,7 +129,7 @@ export function Dialog({
   const isSheet = variant === "sheet";
 
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={releaseScroll}>
       {open && (
         <div className="fixed inset-0 z-[100]">
           <motion.div

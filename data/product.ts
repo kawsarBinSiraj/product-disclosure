@@ -61,6 +61,8 @@ export const productPassport: ProductPassport = {
     },
   ],
   harvestedAt: "2026-12-12T06:30:00+06:00",
+  // Demo: always show the harvest as yesterday at 6:30 AM.
+  harvestedDaysAgo: 1,
   origin: {
     place: "Rangabali",
     district: "Patuakhali",

@@ -73,6 +73,11 @@ export interface ProductPassport {
   qcInspectors: QCInspector[];
   /** ISO datetime with offset. */
   harvestedAt: string;
+  /**
+   * Demo only: when set, the shown harvest date rolls to this many days
+   * before today (Bangladesh time), keeping harvestedAt's time of day.
+   */
+  harvestedDaysAgo?: number;
   origin: Origin;
   productionType: ProductionType;
   hotspots: Hotspot[];

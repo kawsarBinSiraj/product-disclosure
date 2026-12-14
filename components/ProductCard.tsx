@@ -28,7 +28,7 @@ const item: Variants = {
 };
 
 export function ProductCard({ data }: { data: ProductPassport }) {
-  const { producer, product, qcInspectors, harvestedAt, origin, productionType, hotspots } = data;
+  const { producer, product, qcInspectors, harvestedAt, harvestedDaysAgo, origin, productionType, hotspots } = data;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -68,7 +68,7 @@ export function ProductCard({ data }: { data: ProductPassport }) {
         {/* 3 · Bottom bar: harvested · origin · production type */}
         <footer className="grid divide-y divide-line md:grid-cols-3 md:divide-y-0 divide-x-fade">
           <motion.div variants={item} className="p-2">
-            <HarvestInfo harvestedAt={harvestedAt} />
+            <HarvestInfo harvestedAt={harvestedAt} daysAgo={harvestedDaysAgo} />
           </motion.div>
           <motion.div variants={item} className="p-2">
             <OriginInfo origin={origin} />
