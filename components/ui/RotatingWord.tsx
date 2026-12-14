@@ -17,12 +17,12 @@ type RotatingWordProps = {
 };
 
 /** Same letter roll as RollText, slowed down, with an ease-in-out curve so letters glide in and settle softly. */
-const roll: Transition = { duration: 0.9, ease: [0.65, 0, 0.35, 1] };
+const roll: Transition = { duration: 0.55, ease: [0.65, 0, 0.35, 1] };
 
 const word: Variants = {
   initial: {},
-  animate: { transition: { staggerChildren: 0.045 } },
-  exit: { transition: { staggerChildren: 0.045 } },
+  animate: { transition: { staggerChildren: 0.028 } },
+  exit: { transition: { staggerChildren: 0.028 } },
 };
 
 // Distances are a touch over one line so a letter fully clears its clip box (which has descender room).
