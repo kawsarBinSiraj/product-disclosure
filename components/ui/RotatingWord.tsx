@@ -13,6 +13,8 @@ type RotatingWordProps = {
   words: string[];
   /** Time each word stays on screen, in ms. */
   interval?: number;
+  /** Extra wait before the first change, in ms (offset several rotating words). */
+  delay?: number;
   className?: string;
 };
 
@@ -32,14 +34,16 @@ const letter: Variants = {
   exit: { y: "-1.2em", transition: roll },
 };
 
+// Reduced motion: same elements (so server and client markup match), no movement.
 const still: Variants = { initial: {}, animate: {}, exit: {} };
+const stillLetter: Variants = { initial: { y: 0 }, animate: { y: 0 }, exit: { y: 0 } };
 
 /**
  * Cycles through `words` in place with the same letter roll as RollText: each letter of
  * the old word slides up out of its own clip box while the new word's letters slide in
  * from below, staggered left to right. No fades, only movement.
  */
-export function RotatingWord({ words, interval = 3400, className }: RotatingWordProps) {
+export function RotatingWord({ words, interval = 3400, delay = 0, className }: RotatingWordProps) {
   const [index, setIndex] = useState(0);
   const [width, setWidth] = useState<number | null>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -48,9 +52,16 @@ export function RotatingWord({ words, interval = 3400, className }: RotatingWord
 
   useEffect(() => {
     if (words.length < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval);
-    return () => clearInterval(id);
-  }, [words.length, interval]);
+    let id: number | undefined;
+    const start = window.setTimeout(() => {
+      setIndex((i) => (i + 1) % words.length);
+      id = window.setInterval(() => setIndex((i) => (i + 1) % words.length), interval);
+    }, interval + delay);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(id);
+    };
+  }, [words.length, interval, delay]);
 
   // Measure the incoming word; re-measures when web fonts load or the viewport resizes.
   useLayoutEffect(() => {
@@ -87,7 +98,7 @@ export function RotatingWord({ words, interval = 3400, className }: RotatingWord
             animate="animate"
             exit="exit"
           >
-            <Letters text={current} animated={!reduceMotion} />
+            <Letters text={current} variants={reduceMotion ? stillLetter : letter} />
           </motion.span>
         </AnimatePresence>
       </motion.span>
@@ -96,11 +107,11 @@ export function RotatingWord({ words, interval = 3400, className }: RotatingWord
 }
 
 /** Each letter sits in its own clip box; padding gives descenders room without growing the line. */
-function Letters({ text, animated = false }: { text: string; animated?: boolean }) {
+function Letters({ text, variants }: { text: string; variants?: Variants }) {
   return Array.from(text).map((char, i) => (
     <span key={i} className="relative inline-block overflow-hidden pb-[0.12em] mb-[-0.12em] align-top">
-      {animated ? (
-        <motion.span variants={letter} className="inline-block will-change-transform">
+      {variants ? (
+        <motion.span variants={variants} className="inline-block will-change-transform">
           {char}
         </motion.span>
       ) : (

@@ -17,12 +17,12 @@ const RADIUS = 1;
 const LOCAL_SCALE: [number, number, number] = [0.9, 1, 0.9];
 const LOCAL_ROTATION: [number, number, number] = [0, 0, Math.PI / 2];
 
-const OPEN_OFFSET = 0.85; // how far each half travels on X
-const OPEN_ANGLE = THREE.MathUtils.degToRad(55); // halves swing to face the camera
-const OPEN_LIFT = 0.05;
-const OPEN_SHRINK = 0.18; // shrink a little so both halves fit the frame
-const SPRING_K = 180; // stiffness
-const SPRING_C = 16; // damping (under-damped: a small, juicy overshoot)
+export const OPEN_OFFSET = 0.85; // how far each half travels on X
+export const OPEN_ANGLE = THREE.MathUtils.degToRad(55); // halves swing to face the camera
+export const OPEN_LIFT = 0.05;
+export const OPEN_SHRINK = 0.18; // shrink a little so both halves fit the frame
+export const SPRING_K = 180; // stiffness
+export const SPRING_C = 16; // damping (under-damped: a small, juicy overshoot)
 
 /* ------------------------------------------------------------------ */
 /* Noise helpers (deterministic, tileable on U)                         */

@@ -1,12 +1,10 @@
 "use client";
 
 import {
-  Center,
   ContactShadows,
   Environment,
   Lightformer,
   OrbitControls,
-  useGLTF,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -17,7 +15,6 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ComponentRef,
@@ -30,16 +27,19 @@ import { Hotspot, HotspotProjector, type HotspotAnchors } from "./Hotspot";
 import Loader from "./Loader";
 import { RotateHint } from "./RotateHint";
 import { StatusRail } from "./StatusRail";
+import GLBModel from "./GLBModel";
 import { ViewerToolbar } from "./ViewerToolbar";
 import Watermelon from "./Watermelon";
 
-const DEFAULT_CAMERA: Vec3 = [0, 0.8, 4.1];
+const DEFAULT_CAMERA: Vec3 = [0, 0.7, 3.65];
+/** Pull back this much while sliced, so both open halves fit. */
+const SLICED_ZOOM_OUT = 1.12;
 /** Stages narrower than this aspect ratio get a proportionally farther camera. */
 const FIT_ASPECT = 1.4;
 
 /** Default camera position, pulled back on narrow (e.g. square mobile) stages. */
-function defaultCameraFor(aspect: number) {
-  const k = THREE.MathUtils.clamp(FIT_ASPECT / aspect, 1, 1.5);
+function defaultCameraFor(aspect: number, sliced = false) {
+  const k = THREE.MathUtils.clamp(FIT_ASPECT / aspect, 1, 1.5) * (sliced ? SLICED_ZOOM_OUT : 1);
   return new THREE.Vector3(...DEFAULT_CAMERA).multiplyScalar(k);
 }
 const IDLE_RESUME_MS = 3000;
@@ -49,7 +49,10 @@ type ControlsRef = ComponentRef<typeof OrbitControls>;
 export interface ProductViewerProps {
   productName: string;
   hotspots: HotspotData[];
-  /** Optional GLB/GLTF. When omitted, the procedural watermelon is rendered. */
+  /**
+   * Optional GLB/GLTF. When omitted, or if it fails to load, the procedural
+   * watermelon is rendered. Models with `Half_Stem` / `Half_Blossom` halves can be sliced.
+   */
   modelUrl?: string;
 }
 
@@ -65,6 +68,9 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
   const [webglOk] = useState(hasWebGL);
   const [sliced, setSliced] = useState(false);
   const [closedAtRest, setClosedAtRest] = useState(true);
+  const [modelSliceable, setModelSliceable] = useState(false);
+  const [modelReady, setModelReady] = useState(false);
+  const handleModelReady = useCallback(() => setModelReady(true), []);
   const [autoRotatePref, setAutoRotatePref] = useState<boolean | null>(null);
   const [idle, setIdle] = useState(true);
   const [hasDragged, setHasDragged] = useState(false);
@@ -75,7 +81,7 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
   // Reduced motion: auto-rotate starts off, but the user can still turn it on.
   const autoRotateEnabled = autoRotatePref ?? !reducedMotion;
   const autoRotating = autoRotateEnabled && idle && !activeHotspot && !sliced;
-  const canSlice = !modelUrl;
+  const canSlice = !modelUrl || modelSliceable;
   const showHotspots = !sliced && closedAtRest;
 
   const handleStart = useCallback(() => {
@@ -104,8 +110,9 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
     setActiveHotspot(null);
     setSliced(next);
     setClosedAtRest(false);
-    // Swing the camera to the front so the cut faces are in view.
-    if (next) setFocusRequest((n) => n + 1);
+    // Swing to the front: open, to show the cut faces (pulled back a little);
+    // closed, back to the default framing.
+    setFocusRequest((n) => n + 1);
   };
 
   const resetView = () => {
@@ -153,9 +160,24 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
             <directionalLight position={[-4, 2, -3]} intensity={0.5} color="#fff1cc" />
             <StudioEnvironment />
 
-            <Suspense fallback={<Loader />}>
+            <Suspense fallback={null}>
+              {/* Mounts only once the model (or its fallback) has resolved. */}
+              <OnMount callback={handleModelReady} />
               {modelUrl ? (
-                <GLBModel url={modelUrl} />
+                // A missing or broken file falls back to the procedural watermelon.
+                <ViewerBoundary
+                  fallback={
+                    <Watermelon sliced={sliced} reducedMotion={reducedMotion} onRest={handleRest} />
+                  }
+                >
+                  <GLBModel
+                    url={modelUrl}
+                    sliced={sliced}
+                    reducedMotion={reducedMotion}
+                    onRest={handleRest}
+                    onSliceable={setModelSliceable}
+                  />
+                </ViewerBoundary>
               ) : (
                 <Watermelon sliced={sliced} reducedMotion={reducedMotion} onRest={handleRest} />
               )}
@@ -195,9 +217,12 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
               controlsRef={controlsRef}
               instant={reducedMotion}
               autoFit={!hasDragged}
+              sliced={sliced}
             />
             <ViewLift />
           </Canvas>
+
+          {modelUrl && <Loader visible={!modelReady} />}
 
           {/* Hotspots: DOM overlay pinned to 3D points by <HotspotProjector /> */}
           <div className="pointer-events-none absolute inset-0 z-20">
@@ -287,6 +312,7 @@ function CameraRig({
   controlsRef,
   instant,
   autoFit,
+  sliced,
 }: {
   /** Bump to animate back to the default view. */
   request: number;
@@ -295,6 +321,8 @@ function CameraRig({
   instant: boolean;
   /** Re-fit the camera distance when the stage aspect changes (until the user drags). */
   autoFit: boolean;
+  /** Frame the open halves (a little farther back) instead of the whole melon. */
+  sliced: boolean;
 }) {
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => Math.round((s.size.width / s.size.height) * 20) / 20);
@@ -319,7 +347,7 @@ function CameraRig({
     if (!rig.from || !rig.to) {
       rig.from = new THREE.Spherical().setFromVector3(camera.position);
       rig.to = new THREE.Spherical().setFromVector3(
-        defaultCameraFor(state.size.width / state.size.height),
+        defaultCameraFor(state.size.width / state.size.height, sliced),
       );
       // Take the short way around.
       const d =
@@ -374,26 +402,6 @@ function ViewLift() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Optional GLB model                                                   */
-/* ------------------------------------------------------------------ */
-
-function GLBModel({ url }: { url: string }) {
-  const { scene } = useGLTF(url);
-  const { object, scale } = useMemo(() => {
-    const object = scene.clone(true);
-    const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
-    const longest = Math.max(size.x, size.y, size.z) || 1;
-    return { object, scale: 2 / longest };
-  }, [scene]);
-
-  return (
-    <Center>
-      <primitive object={object} scale={scale} />
-    </Center>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Lighting environment                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -426,6 +434,14 @@ function StudioEnvironment() {
 /* ------------------------------------------------------------------ */
 /* Fallbacks & helpers                                                  */
 /* ------------------------------------------------------------------ */
+
+/** Calls `callback` once, when mounted (inside Suspense: when everything around it has loaded). */
+function OnMount({ callback }: { callback: () => void }) {
+  useEffect(() => {
+    callback();
+  }, [callback]);
+  return null;
+}
 
 class ViewerBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },

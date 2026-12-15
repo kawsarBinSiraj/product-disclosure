@@ -20,7 +20,10 @@ export interface ProductInfo {
   description: string;
   minOrder: string;
   weightRange: string;
-  /** Optional GLB/GLTF model. When missing, a procedural model is rendered. */
+  /**
+   * Optional GLB/GLTF model. When missing (or it fails to load), a procedural model is rendered.
+   * Models with `Half_Stem` / `Half_Blossom` nodes can be sliced open.
+   */
   modelUrl?: string;
   batchId?: string;
   variety?: string;

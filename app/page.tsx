@@ -18,9 +18,12 @@ export default function Home() {
         <p className="mt-2.5 font-display text-[2rem] leading-[1.02] font-extrabold text-balance text-forest sm:text-5xl lg:text-[3.25rem]">
           <span className="sm:block">
             Know who{" "}
-            <RotatingWord words={["grew", "picked", "packed", "shipped"]} className="text-melon" /> it.
+            <RotatingWord words={["grew", "picked", "packed", "shipped"]} /> it.
           </span>{" "}
-          <span className="sm:block">See how it was checked.</span>
+          <span className="sm:block">
+            See how it was{" "}
+            <RotatingWord words={["checked", "tested", "graded", "grown"]} />.
+          </span>
         </p>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
           Every fruit comes with full disclosure: the farmer, the inspectors and their scores,
