@@ -52,6 +52,9 @@ export function HotspotProjector({
   }, [points, invalidate]);
 
   useFrame(({ camera, size }) => {
+    // The controls moved the camera earlier this frame, but its world matrix is
+    // only refreshed at render time: refresh it now, or the pins lag a frame and jitter.
+    camera.updateMatrixWorld();
     for (const { id, point, normal } of points) {
       const el = anchors.current.get(id);
       if (!el) continue;

@@ -4,7 +4,7 @@ import {
   ContactShadows,
   Environment,
   Lightformer,
-  OrbitControls,
+  TrackballControls,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -43,8 +43,10 @@ function defaultCameraFor(aspect: number, sliced = false) {
   return new THREE.Vector3(...DEFAULT_CAMERA).multiplyScalar(k);
 }
 const IDLE_RESUME_MS = 3000;
+/** Auto-rotate speed in rad/s (≈ one turn every 70 s). */
+const AUTO_ROTATE_SPEED = 0.09;
 
-type ControlsRef = ComponentRef<typeof OrbitControls>;
+type ControlsRef = ComponentRef<typeof TrackballControls>;
 
 export interface ProductViewerProps {
   productName: string;
@@ -144,7 +146,10 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
       {webglOk ? (
         <ViewerBoundary fallback={<NoWebGL productName={productName} />}>
           <Canvas
-            frameloop={autoRotating ? "always" : "demand"}
+            // TrackballControls only moves the camera inside a frame (it doesn't
+            // invalidate on pointermove), so keep rendering while the user is
+            // interacting and until the damping has settled (idle resumes 3 s later).
+            frameloop={autoRotating || !idle ? "always" : "demand"}
             dpr={[1, 2]}
             camera={{ position: DEFAULT_CAMERA, fov: 38, near: 0.1, far: 50 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -185,32 +190,23 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
 
             <HotspotProjector hotspots={hotspots} anchors={anchorsRef} />
 
-            <ContactShadows
-              position={[0, -0.93, 0]}
-              opacity={0.42}
-              scale={7}
-              blur={2.6}
-              far={2.2}
-              resolution={512}
-              color="#4a3510"
-            />
+            <FloorShadow />
 
-            <OrbitControls
+            {/* Trackball (not Orbit) so the model turns a full 360° in every direction, over the top and underneath too. */}
+            <TrackballControls
               ref={controlsRef}
               makeDefault
-              enableDamping
-              dampingFactor={0.08}
-              enablePan={false}
+              noPan
+              rotateSpeed={2.6}
+              zoomSpeed={0.9}
+              dynamicDampingFactor={0.12}
               minDistance={2.8}
               maxDistance={8}
-              minPolarAngle={0.2}
-              maxPolarAngle={Math.PI * 0.62}
-              autoRotate={autoRotating}
-              autoRotateSpeed={0.9}
               onStart={handleStart}
               onEnd={handleEnd}
               onChange={handleChange}
             />
+            <AutoRotate enabled={autoRotating} controlsRef={controlsRef} />
             <CameraRig
               request={focusRequest}
               rigRef={rigRef}
@@ -299,11 +295,14 @@ export default function ProductViewer({ productName, hotspots, modelUrl }: Produ
 interface RigState {
   from: THREE.Spherical | null;
   to: THREE.Spherical | null;
+  /** Camera "up" when the move started (trackball may have rolled it). */
+  fromUp?: THREE.Vector3;
   t: number;
   instant: boolean;
 }
 
 const rigSpherical = new THREE.Spherical();
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function CameraRig({
@@ -354,6 +353,9 @@ function CameraRig({
         THREE.MathUtils.euclideanModulo(rig.to.theta - rig.from.theta + Math.PI, Math.PI * 2) -
         Math.PI;
       rig.to.theta = rig.from.theta + d;
+      rig.fromUp = camera.up.clone();
+      // Drop any leftover trackball spin so it can't fight the move.
+      if (controlsRef.current) (controlsRef.current as unknown as { _lastAngle: number })._lastAngle = 0;
     }
 
     rig.t = rig.instant ? 1 : Math.min(1, rig.t + Math.min(delta, 1 / 30) / 0.9);
@@ -365,14 +367,88 @@ function CameraRig({
       THREE.MathUtils.lerp(from.theta, to.theta, e),
     );
     camera.position.setFromSpherical(rigSpherical);
+    // Level the camera again (undo any trackball roll) along the way.
+    camera.up.lerpVectors(rig.fromUp ?? WORLD_UP, WORLD_UP, e);
+    if (camera.up.lengthSq() < 1e-6) camera.up.copy(WORLD_UP);
+    camera.up.normalize();
     camera.lookAt(0, 0, 0);
     controlsRef.current?.update();
 
     if (rig.t < 1) state.invalidate();
     else rigRef.current = null;
-  });
+  }, -1); // before the hotspot projector (priority 0) reads the camera
 
   return null;
+}
+
+/**
+ * Idle auto-rotate (TrackballControls has none): orbits the camera around its
+ * own "up" axis, so the model keeps spinning sideways on screen at any tilt.
+ */
+function AutoRotate({
+  enabled,
+  controlsRef,
+}: {
+  enabled: boolean;
+  controlsRef: RefObject<ControlsRef | null>;
+}) {
+  useFrame(({ camera }, delta) => {
+    if (!enabled) return;
+    const target = controlsRef.current?.target ?? new THREE.Vector3();
+    camera.position
+      .sub(target)
+      .applyAxisAngle(camera.up, AUTO_ROTATE_SPEED * Math.min(delta, 1 / 20))
+      .add(target);
+    camera.lookAt(target);
+  }, -1); // before the hotspot projector (priority 0) reads the camera
+  return null;
+}
+
+const SHADOW_OPACITY = 0.42;
+const camUp = new THREE.Vector3();
+
+/**
+ * Contact shadow on the floor. It only makes sense while the floor reads as
+ * "below" the model, so it fades out when the camera dips under the floor or
+ * the view is rolled far enough that the floor would show above or beside
+ * the model (where it looks like a smudge, not a shadow).
+ */
+function FloorShadow() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    const group = ref.current;
+    if (!group) return;
+    // Camera height above the model's centre, as a fraction of its distance.
+    const elevation = camera.position.y / Math.max(camera.position.length(), 1e-6);
+    // World "up" seen on screen: 1 = straight up, 0 = sideways, -1 = upside down.
+    camera.updateMatrixWorld();
+    camUp.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+    const screenLen = Math.hypot(camUp.x, camUp.y);
+    const upright = screenLen < 0.05 ? 1 : camUp.y / screenLen;
+    const k =
+      THREE.MathUtils.smoothstep(elevation, -0.15, 0.05) *
+      THREE.MathUtils.smoothstep(upright, 0.4, 0.85);
+    group.visible = k > 0.01;
+    group.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) {
+        o.material.opacity = SHADOW_OPACITY * k;
+      }
+    });
+  });
+  // Toggle a wrapper: ContactShadows resets its own group's `visible` every frame.
+  return (
+    <group ref={ref}>
+      <ContactShadows
+        position={[0, -0.93, 0]}
+        opacity={SHADOW_OPACITY}
+        scale={7}
+        blur={2.6}
+        far={2.2}
+        resolution={512}
+        color="#4a3510"
+      />
+    </group>
+  );
 }
 
 /**
